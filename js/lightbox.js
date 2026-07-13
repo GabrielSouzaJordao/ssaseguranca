@@ -16,6 +16,7 @@
   });
   var current = 0;
   var lastFocus = null;
+  var pointer = { x: 0, y: 0, moved: false };
 
   function open(index) {
     current = index;
@@ -53,7 +54,34 @@
   }
 
   items.forEach(function (item, index) {
-    item.addEventListener("click", function () {
+    item.addEventListener(
+      "pointerdown",
+      function (e) {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.moved = false;
+      },
+      { passive: true }
+    );
+
+    item.addEventListener(
+      "pointermove",
+      function (e) {
+        if (
+          Math.abs(e.clientX - pointer.x) > 10 ||
+          Math.abs(e.clientY - pointer.y) > 10
+        ) {
+          pointer.moved = true;
+        }
+      },
+      { passive: true }
+    );
+
+    item.addEventListener("click", function (e) {
+      if (pointer.moved) {
+        e.preventDefault();
+        return;
+      }
       open(index);
     });
   });
